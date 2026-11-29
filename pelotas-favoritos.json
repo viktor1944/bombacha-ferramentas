@@ -1,6 +1,6 @@
 {
-  "version": 7,
-  "description": "Ordem de qualidade sugerida pelo Bombacha Pelotas (11 favoritos). FCTV33 adicionado na 5ª posição. PirloTV removido. Quem já personalizou mantém a ordem, com novos sites ao final.",
+  "version": 8,
+  "description": "Ordem de qualidade sugerida pelo Bombacha Pelotas. Cada usuário pode escolher sua ordem pessoal arrastando os cartões.",
   "sites": [
     {
       "title": "ColaTV",
@@ -9,10 +9,6 @@
     {
       "title": "SóColiveZah",
       "url": "https://socolivezah.tv/"
-    },
-    {
-      "title": "Fútbol Libre",
-      "url": "https://futbol-libre.cam/"
     },
     {
       "title": "Rede Canais TV",

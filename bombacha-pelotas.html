@@ -302,7 +302,6 @@ const STORAGE_SEED = 'bombacha-pelotas-seed-version';
 const DEFAULTS = [
  {title:"ColaTV",url:"https://colatv52.live/"},
  {title:"SóColiveZah",url:"https://socolivezah.tv/"},
- {title:"Fútbol Libre",url:"https://futbol-libre.cam/"},
  {title:"Rede Canais TV",url:"https://redecanaistv.by/"},
  {title:"FCTV33",url:"https://www.fctv33.com/br"},
  {title:"LiveTV",url:"https://livetv-ru17.me/dex/allupcoming/"},
@@ -338,10 +337,10 @@ function sorted(list){
  ).map(v=>v.site);
 }
 // Retire os sites removidos também dos dados locais antigos.
-const REMOVED_URLS = new Set(['https://pirlotv.la/']);
+const REMOVED_URLS = new Set(['https://pirlotv.la/','https://futbol-libre.cam/']);
 let sites=sorted((()=>{try{return clean(getSaved(STORAGE_SITES)||DEFAULTS);}catch(_){return clean(DEFAULTS);}})())
   .filter(site=>!REMOVED_URLS.has(site.url));
-if(Number(localStorage.getItem(STORAGE_SEED)||0)<7){
+if(Number(localStorage.getItem(STORAGE_SEED)||0)<8){
   const savedPersonalOrder=getSaved(STORAGE_ORDER);
   // Quem nunca personalizou recebe a ordem oficial; quem arrastou conserva a sua.
   if(!Array.isArray(savedPersonalOrder)||savedPersonalOrder.length===0){
@@ -354,7 +353,7 @@ if(Number(localStorage.getItem(STORAGE_SEED)||0)<7){
     sites=sorted(sites);
   }
   save(STORAGE_SITES,sites);
-  try{localStorage.setItem(STORAGE_SEED,'7');}catch(_){}
+  try{localStorage.setItem(STORAGE_SEED,'8');}catch(_){}
 }
 let dragging=null;
 const tr=(key)=>window.BombachaI18n?window.BombachaI18n.t(key):key;
