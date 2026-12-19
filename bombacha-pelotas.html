@@ -85,6 +85,7 @@
 @media(max-width:1100px){.hero-copy h1{font-size:clamp(52px,7vw,79px)}.hero-inner{grid-template-columns:minmax(0,39%) minmax(0,61%)}.hero-actions .hero-link{padding:10px 12px}.project-promo{margin:24px 20px 30px}.promo-buttons{flex-direction:column}}
 @media(max-width:720px){.toplink{display:none}.hero{height:auto;min-height:610px}.hero-inner{display:flex;flex-direction:column-reverse;padding:24px 18px 0;gap:10px;overflow:visible}.hero-copy{text-align:center;padding:0}.hero-copy h1{font-size:clamp(49px,11.7vw,74px)}.hero-actions{justify-content:center;gap:8px}.hero-actions .hero-link{font-size:10px;padding:11px 12px}.mascot-wrap{width:100%;min-height:270px;height:270px;align-items:flex-start;overflow:hidden;justify-content:center;padding-top:0}.mascot-wrap img{height:360px;max-width:100%;max-height:none;transform:none;object-position:top center;mask-image:none}.project-promo{flex-direction:column;text-align:center;padding:20px 16px;margin:20px 15px 24px}.promo-buttons{width:100%;justify-content:center}.promo-buttons a{white-space:normal}}
 
+.proxy-ribbon{align-self:stretch;background:#a8ddff;color:#092a43;border-block:2px solid #f2faff;padding:5px 6px;margin-bottom:10px;font-size:11px;font-weight:900;line-height:1.25;letter-spacing:.03em;text-align:center}
 .vpn-help-top{background:#49216b;border:1px solid #ab77ea;color:#f7eaff}
 .vpn-help-top:hover{background:#67328e}
 .hero-link.vpn-link{background:#5e2b87;color:#fff;border:1px solid #bc84ef}
@@ -299,6 +300,11 @@ const STORAGE_SITES = 'bombacha-pelotas-site-list-v2';
 const STORAGE_ORDER = 'bombacha-pelotas-user-order-v2';
 const STORAGE_CHECK = 'bombacha-pelotas-last-sync-v2';
 const STORAGE_SEED = 'bombacha-pelotas-seed-version';
+const PIRLO_TV = {title:'PirloTV', url:'https://pirlotve.net/'};
+const PAGE_FAVORITES = [
+ {title:'AngulismoTV', url:'https://angulismotv.pages.dev/'},
+ PIRLO_TV
+];
 const DEFAULTS = [
  {title:"ColaTV",url:"https://colatv52.live/"},
  {title:"SóColiveZah",url:"https://socolivezah.tv/"},
@@ -338,7 +344,13 @@ function sorted(list){
 }
 // Retire os sites removidos também dos dados locais antigos.
 const REMOVED_URLS = new Set(['https://pirlotv.la/','https://futbol-libre.cam/']);
-let sites=sorted((()=>{try{return clean(getSaved(STORAGE_SITES)||DEFAULTS);}catch(_){return clean(DEFAULTS);}})())
+// Inclua também os favoritos da página que ainda não constam na lista recebida.
+function rankedFavorites(list){
+ const urls=new Set(list.map(site=>site.url));
+ const additions=PAGE_FAVORITES.filter(site=>!urls.has(site.url));
+ return sorted([...list,...additions]);
+}
+let sites=(()=>{try{return clean(getSaved(STORAGE_SITES)||DEFAULTS);}catch(_){return clean(DEFAULTS);}})()
   .filter(site=>!REMOVED_URLS.has(site.url));
 if(Number(localStorage.getItem(STORAGE_SEED)||0)<8){
   const savedPersonalOrder=getSaved(STORAGE_ORDER);
@@ -355,6 +367,7 @@ if(Number(localStorage.getItem(STORAGE_SEED)||0)<8){
   save(STORAGE_SITES,sites);
   try{localStorage.setItem(STORAGE_SEED,'8');}catch(_){}
 }
+sites=rankedFavorites(sites);
 let dragging=null;
 const tr=(key)=>window.BombachaI18n?window.BombachaI18n.t(key):key;
 function status(text){const el=$('status');if(el)el.textContent=text;}
@@ -375,7 +388,15 @@ function render(){
   const title=document.createElement('span');title.className='site-name';title.textContent=site.title;
   const host=document.createElement('span');host.className='site-url';host.textContent=new URL(site.url).hostname;
   const open=document.createElement('span');open.className='site-open';open.textContent=tr('open');
-  a.append(icon,title,host,open);card.append(rank,controls,a);target.append(card);
+  a.append(icon,title,host);
+  if(site.url===PIRLO_TV.url){
+   const ribbon=document.createElement('span');
+   ribbon.className='proxy-ribbon';
+   ribbon.lang='pt-BR';
+   ribbon.textContent='SOMENTE COM PROXY ARG';
+   a.append(ribbon);
+  }
+  a.append(open);card.append(rank,controls,a);target.append(card);
   card.addEventListener('dragstart',e=>{dragging=site.url;card.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',site.url);});
   card.addEventListener('dragover',e=>{e.preventDefault();card.classList.add('drop-target');});
   card.addEventListener('dragleave',()=>card.classList.remove('drop-target'));
@@ -400,7 +421,9 @@ async function refresh({silent=false}={}){
   if(!response.ok)throw Error('servidor HTTP '+response.status);
   const data=await response.json();
   if(!data||Number(data.version)<7)throw Error('O JSON publicado ainda não é a versão 7.');
-  sites=sorted(clean(data.sites).filter(site=>!REMOVED_URLS.has(site.url)));save(STORAGE_SITES,sites);save(STORAGE_CHECK,Date.now());render();
+  const officialSites=clean(data.sites).filter(site=>!REMOVED_URLS.has(site.url));
+  sites=rankedFavorites(officialSites);
+  save(STORAGE_SITES,officialSites);save(STORAGE_CHECK,Date.now());render();
   status(tr('updated'));
  }catch(error){if(!silent)status(tr('noUpdate')+' '+(error.message||error)+'. '+tr('kept'));}
  finally{updating=false;}
